@@ -1,17 +1,13 @@
-import { Component,Output,EventEmitter } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { FiltreCoursPipe } from '../../pipes/filtre-cours-pipe';
 import { TriCoursPipe } from '../../pipes/tri-cours-pipe';
 import { UpperCasePipe } from '@angular/common';
 import { PlacesRestantesPipe } from '../../pipes/places-restantes-pipe';
-export interface Cours {
- titre: string;
- categorie: string;
- duree: string;
- places: number;
-}
+import { Cours, COURS } from '../../donnees/cours';
 @Component({
-  imports: [FormsModule,FiltreCoursPipe,TriCoursPipe,UpperCasePipe,PlacesRestantesPipe],
+  imports: [FormsModule, FiltreCoursPipe, TriCoursPipe, UpperCasePipe, PlacesRestantesPipe, RouterLink],
   selector: 'app-liste-cours',
   styleUrl: './liste-cours.css',
   templateUrl: './liste-cours.html',
@@ -19,21 +15,5 @@ export interface Cours {
 export class ListeCours {
   recherche='';
   tri: 'asc' | 'desc'='asc';
-  @Output() coursSelectionne = new EventEmitter<Cours>();
- coursActif: Cours | null = null;
-
-  cours = [
-{ titre: 'Angular avancé', categorie: 'Front-end', duree: '12h', places: 3},
-{ titre: 'TypeScript pour développeurs', categorie: 'Langage', duree: '8h',
-places: 0 },
-{ titre: 'API REST avec Node.js', categorie: 'Back-end', duree: '16h', places: 6
-},
-{ titre: 'Git et travail collaboratif', categorie: 'Outils', duree: '4h',
-places: 1 },
-];
-selectionner(c: Cours) {
- this.coursActif = c;
- this.coursSelectionne.emit(c);
- }
-
+  cours: Cours[] = COURS;
 }

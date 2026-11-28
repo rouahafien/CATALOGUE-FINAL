@@ -1,36 +1,25 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-</head>
-<body>
-  <div>
-   <header>
-    <app-en-tete></app-en-tete>
-  </header>
-    <section>
-     <app-liste-cours (coursSelectionne)="onSelectionneCours($event)"></app-liste-cours>  
-    </section>
-   <aside>
-    <app-details-cours [cours]="coursSelectionne"></app-details-cours>
-   </aside>
-    <footer>
-      @defer (on viewport)
-      {
-        <app-pied-page></app-pied-page>  
-      }
-    @placeholder {
-      <div class="pied-page-placeholder">...</div>
-    }
-    @loading {
-      <p>Chargement...</p>
-    }
-    </footer>
-      
-  </div>
- 
-</body>
-</html>
+<app-en-tete></app-en-tete>
+
+<nav class="menu">
+  <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Accueil</a>
+  <a routerLink="/cours" routerLinkActive="actif">Catalogue</a>
+  <a routerLink="/mes-inscriptions" routerLinkActive="actif">Mes inscriptions</a>
+  @if (session.connecte()) {
+    <button (click)="deconnecter()">Déconnexion ({{ session.nom() }})</button>
+  } @else {
+    <a routerLink="/connexion" routerLinkActive="actif">Connexion</a>
+  }
+</nav>
+
+<main>
+  <router-outlet />
+</main>
+
+@defer (on viewport) {
+  <app-pied-page></app-pied-page>
+} @placeholder {
+  <div class="pied-page-placeholder">...</div>
+} @loading {
+  <p>Chargement...</p>
+}
 
