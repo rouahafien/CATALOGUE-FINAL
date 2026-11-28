@@ -1,8 +1,10 @@
 import { Component, Input, OnInit, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { COURS, Cours } from '../../donnees/cours';
+import { Cours } from '../../donnees/cours';
 import { Session } from '../../services/session';
+import { Catalogue } from '../../services/catalogue';
+import { Inscriptions } from '../../services/inscriptions';
 import { nomComplet } from '../../validators/nom-complet';
 
 @Component({
@@ -13,6 +15,8 @@ import { nomComplet } from '../../validators/nom-complet';
 })
 export class Inscription implements OnInit {
   private session = inject(Session);
+  private catalogue = inject(Catalogue);
+  inscriptions = inject(Inscriptions);
 
   @Input() id = '';
   confirmation = '';
@@ -27,7 +31,7 @@ export class Inscription implements OnInit {
   });
 
   get cours(): Cours | undefined {
-    return COURS.find(c => c.id === Number(this.id));
+    return this.catalogue.trouver(Number(this.id));
   }
 
   get nom() { return this.form.controls.nom; }
@@ -42,16 +46,21 @@ export class Inscription implements OnInit {
   }
 
   envoyer() {
-    if (this.form.invalid) {
+    const cours = this.cours;
+    if (this.form.invalid || !cours) {
       this.form.markAllAsTouched();
       return;
     }
 
-    const { nom, email } = this.form.value;
-    this.confirmation =
-      `Merci ${nom} ! Votre inscription à « ${this.cours?.titre} » est enregistrée. ` +
-      `Un message de confirmation sera envoyé à ${email}.`;
-    console.log('Inscription :', this.form.value);
+    const v = this.form.getRawValue();
+    this.inscriptions.ajouter({
+      coursId: cours.id,
+      nom: v.nom ?? '',
+      email: v.email ?? '',
+      niveau: v.niveau ?? '',
+      date: new Date(),
+    });
+    this.confirmation = `Merci ${v.nom} ! Votre inscription à « ${cours.titre} » est enregistrée.`;
     this.form.reset();
   }
 }
