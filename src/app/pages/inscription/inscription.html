@@ -1,13 +1,16 @@
-@if (cours) {
-  <h1>Inscription : {{ cours.titre }}</h1>
+@if (cours(); as c) {
+  <h1>Inscription : {{ c.titre }}</h1>
 
-  @if (confirmation) {
-    <p class="succes">{{ confirmation }}</p>
+  @if (confirmation()) {
+    <p class="succes">{{ confirmation() }}</p>
     <a routerLink="/mes-inscriptions">Voir mes inscriptions</a>
-  } @else if (inscriptions.estInscrit(cours.id)) {
+  } @else if (inscriptions.estInscrit(c.id)) {
     <p class="succes">Vous êtes déjà inscrit à ce cours.</p>
     <a routerLink="/mes-inscriptions">Voir mes inscriptions</a>
   } @else {
+    @if (erreur()) {
+      <p class="alerte-erreur">{{ erreur() }}</p>
+    }
     <form [formGroup]="form" (ngSubmit)="envoyer()" novalidate>
     <div class="champ">
       <label for="nom">Nom complet</label>
@@ -72,10 +75,14 @@
       }
     </div>
 
-    <button type="submit">Valider mon inscription</button>
+    <button type="submit" [disabled]="envoiEnCours()">
+      {{ envoiEnCours() ? 'Envoi en cours...' : 'Valider mon inscription' }}
+    </button>
   </form>
   }
+} @else if (erreur()) {
+  <p class="alerte-erreur">{{ erreur() }}</p>
 } @else {
-  <p>Ce cours n'existe pas.</p>
+  <p class="info">Chargement du cours...</p>
 }
 <a routerLink="/cours">← Retour au catalogue</a>

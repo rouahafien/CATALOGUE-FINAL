@@ -1,7 +1,7 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Cours } from '../../donnees/cours';
+import { Cours } from '../../models/cours';
 import { Session } from '../../services/session';
 import { Catalogue } from '../../services/catalogue';
 import { Inscriptions } from '../../services/inscriptions';
@@ -19,7 +19,10 @@ export class Inscription implements OnInit {
   inscriptions = inject(Inscriptions);
 
   @Input() id = '';
-  confirmation = '';
+  cours = signal<Cours | null>(null);
+  confirmation = signal('');
+  envoiEnCours = signal(false);
+  erreur = signal('');
 
   form = new FormGroup({
     nom: new FormControl('', [Validators.required, nomComplet]),
@@ -30,10 +33,6 @@ export class Inscription implements OnInit {
     conditions: new FormControl(false, [Validators.requiredTrue]),
   });
 
-  get cours(): Cours | undefined {
-    return this.catalogue.trouver(Number(this.id));
-  }
-
   get nom() { return this.form.controls.nom; }
   get email() { return this.form.controls.email; }
   get telephone() { return this.form.controls.telephone; }
@@ -43,24 +42,38 @@ export class Inscription implements OnInit {
 
   ngOnInit() {
     this.form.patchValue({ nom: this.session.nom() });
+    this.catalogue.trouver(Number(this.id)).subscribe({
+      next: c => this.cours.set(c),
+      error: () => this.erreur.set('Ce cours est introuvable.'),
+    });
   }
 
   envoyer() {
-    const cours = this.cours;
+    const cours = this.cours();
     if (this.form.invalid || !cours) {
       this.form.markAllAsTouched();
       return;
     }
 
     const v = this.form.getRawValue();
+    this.envoiEnCours.set(true);
+    this.erreur.set('');
     this.inscriptions.ajouter({
       coursId: cours.id,
       nom: v.nom ?? '',
       email: v.email ?? '',
       niveau: v.niveau ?? '',
-      date: new Date(),
+      date: new Date().toISOString(),
+    }).subscribe({
+      next: () => {
+        this.confirmation.set(`Merci ${v.nom} ! Votre inscription à « ${cours.titre} » est enregistrée.`);
+        this.form.reset();
+        this.envoiEnCours.set(false);
+      },
+      error: () => {
+        this.erreur.set("L'inscription a échoué. Réessayez dans un instant.");
+        this.envoiEnCours.set(false);
+      },
     });
-    this.confirmation = `Merci ${v.nom} ! Votre inscription à « ${cours.titre} » est enregistrée.`;
-    this.form.reset();
   }
 }

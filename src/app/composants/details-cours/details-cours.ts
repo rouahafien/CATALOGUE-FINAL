@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { Cours } from '../../donnees/cours';
+import { Cours } from '../../models/cours';
 @Component({
   imports: [],
   selector: 'app-details-cours',

@@ -18,6 +18,7 @@ export class App {
 
   deconnecter() {
     this.session.deconnecter();
+    this.inscriptions.vider();
     this.router.navigateByUrl('/');
   }
 }
